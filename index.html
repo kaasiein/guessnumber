@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GessNumber — Crack the Code</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0d0d1a;
+      color: #e2e2f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    header h1 {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #7c6fff 0%, #f178b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    header p {
+      margin-top: 6px;
+      color: #6b6b8a;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: #16162a;
+      border: 1px solid #252540;
+      border-radius: 20px;
+      padding: 28px 24px 24px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.55);
+    }
+
+    /* ── Stats bar ── */
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      background: #0f0f22;
+      border-radius: 10px;
+      padding: 12px 20px;
+      margin-bottom: 16px;
+    }
+    .stat { text-align: center; }
+    .stat-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #55556a;
+      margin-bottom: 2px;
+    }
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #7c6fff;
+    }
+
+    /* ── Progress bar ── */
+    .progress-track {
+      height: 5px;
+      background: #1e1e38;
+      border-radius: 3px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #7c6fff, #f178b6);
+      transition: width 0.4s ease;
+    }
+
+    /* ── Result message ── */
+    .result-msg {
+      display: none;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.9rem;
+      text-align: center;
+      margin-bottom: 16px;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+    .result-msg.win {
+      background: rgba(46, 213, 115, 0.12);
+      border: 1px solid rgba(46, 213, 115, 0.35);
+      color: #2ed573;
+    }
+    .result-msg.lose {
+      background: rgba(255, 71, 87, 0.1);
+      border: 1px solid rgba(255, 71, 87, 0.35);
+      color: #ff4757;
+    }
+
+    /* ── Guess history ── */
+    .history {
+      max-height: 340px;
+      overflow-y: auto;
+      margin-bottom: 20px;
+      scroll-behavior: smooth;
+    }
+    .history::-webkit-scrollbar { width: 4px; }
+    .history::-webkit-scrollbar-track { background: transparent; }
+    .history::-webkit-scrollbar-thumb { background: #2a2a50; border-radius: 2px; }
+
+    .empty-hint {
+      text-align: center;
+      padding: 38px 0 30px;
+      color: #353555;
+    }
+    .empty-hint .icon { font-size: 2rem; margin-bottom: 10px; }
+    .empty-hint p { font-size: 0.85rem; line-height: 1.6; }
+
+    .guess-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0f0f22;
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+      animation: rowIn 0.25s ease both;
+    }
+    @keyframes rowIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .row-num {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #33334a;
+      width: 18px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .cells {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .cell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .cell-digit {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #c8c8e8;
+    }
+    .cell-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 900;
+      border: 1.5px solid transparent;
+    }
+    .badge-correct {
+      background: rgba(46, 213, 115, 0.15);
+      border-color: #2ed573;
+      color: #2ed573;
+    }
+    .badge-present {
+      background: rgba(255, 166, 2, 0.15);
+      border-color: #ffa602;
+      color: #ffa602;
+    }
+    .badge-absent {
+      background: rgba(100, 100, 130, 0.12);
+      border-color: #3a3a58;
+      color: #4a4a6a;
+    }
+
+    /* ── Input row ── */
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+    #guessInput {
+      flex: 1;
+      background: #0f0f22;
+      border: 2px solid #252545;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.5rem;
+      color: #e2e2f0;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s;
+      caret-color: #7c6fff;
+    }
+    #guessInput::placeholder {
+      font-size: 0.85rem;
+      font-weight: 400;
+      letter-spacing: 0.05rem;
+      color: #2e2e48;
+    }
+    #guessInput:focus { border-color: #7c6fff; }
+    #guessInput:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    #submitBtn {
+      padding: 12px 20px;
+      background: linear-gradient(135deg, #7c6fff, #a855f7);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: opacity 0.15s, transform 0.1s;
+      flex-shrink: 0;
+    }
+    #submitBtn:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
+    #submitBtn:active:not(:disabled) { transform: translateY(0); }
+    #submitBtn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .error-line {
+      min-height: 18px;
+      margin-top: 7px;
+      font-size: 0.78rem;
+      color: #ff4757;
+      text-align: center;
+    }
+
+    /* ── Legend ── */
+    .legend {
+      display: flex;
+      gap: 18px;
+      justify-content: center;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #1e1e38;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: #55556a;
+    }
+    .legend-sym {
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+
+    /* ── New game button ── */
+    #newGameBtn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 11px;
+      background: transparent;
+      border: 1.5px solid #2e2e52;
+      border-radius: 10px;
+      color: #7c6fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      letter-spacing: 0.3px;
+    }
+    #newGameBtn:hover {
+      background: rgba(124, 111, 255, 0.1);
+      border-color: #7c6fff;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>GessNumber</h1>
+  <p>Crack the secret 4-digit code in as few guesses as possible</p>
+</header>
+
+<div class="card">
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Attempt</div>
+      <div class="stat-value" id="statAttempt">0 / 4</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Status</div>
+      <div class="stat-value" id="statStatus">Playing</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Best</div>
+      <div class="stat-value" id="statBest">—</div>
+    </div>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div class="result-msg" id="resultMsg"></div>
+
+  <div class="history" id="history">
+    <div class="empty-hint" id="emptyHint">
+      <div class="icon">🔐</div>
+      <p>A 4-digit code has been generated.<br>Enter your first guess below.</p>
+    </div>
+  </div>
+
+  <div class="input-row">
+    <input
+      id="guessInput"
+      type="text"
+      inputmode="numeric"
+      maxlength="4"
+      placeholder="e.g. 5 2 8 1"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <button id="submitBtn">Guess</button>
+  </div>
+  <div class="error-line" id="errorLine"></div>
+
+  <div class="legend">
+    <div class="legend-item">
+      <span class="legend-sym" style="color:#2ed573">*</span>
+      <span>Right place</span>
+    </div>
+    <div class="legend-item">
+      <span class="legend-sym" style="color:#ffa602">+</span>
+      <span>Wrong place</span>
+    </div>
+    <div class="legend-item">
+      <span class="legend-sym" style="color:#3a3a58">-</span>
+      <span>Not present</span>
+    </div>
+  </div>
+
+  <button id="newGameBtn">↺ New Game</button>
+</div>
+
+<script>
+  const MAX = 4;
+  let secret = '', attempts = 0, over = false, best = Infinity;
+
+  const $ = id => document.getElementById(id);
+
+  function rnd4() {
+    let s = '';
+    for (let i = 0; i < 4; i++) s += Math.floor(Math.random() * 10);
+    return s;
+  }
+
+  function feedback(guess, sec) {
+    return guess.split('').map((ch, i) => {
+      if (ch === sec[i])       return '*';
+      if (sec.includes(ch))    return '+';
+      return '-';
+    });
+  }
+
+  function newGame() {
+    secret = rnd4();
+    attempts = 0;
+    over = false;
+
+    $('history').innerHTML = `
+      <div class="empty-hint" id="emptyHint">
+        <div class="icon">🔐</div>
+        <p>A 4-digit code has been generated.<br>Enter your first guess below.</p>
+      </div>`;
+    $('resultMsg').style.display = 'none';
+    $('resultMsg').className = 'result-msg';
+    $('guessInput').value = '';
+    $('guessInput').disabled = false;
+    $('submitBtn').disabled = false;
+    $('errorLine').textContent = '';
+    $('statAttempt').textContent = `0 / ${MAX}`;
+    $('statStatus').textContent = 'Playing';
+    $('progressFill').style.width = '0%';
+    $('guessInput').focus();
+  }
+
+  function addRow(guess, fb) {
+    const hint = $('emptyHint');
+    if (hint) hint.remove();
+
+    const row = document.createElement('div');
+    row.className = 'guess-row';
+
+    const num = document.createElement('span');
+    num.className = 'row-num';
+    num.textContent = attempts;
+    row.appendChild(num);
+
+    const cells = document.createElement('div');
+    cells.className = 'cells';
+
+    guess.split('').forEach((ch, i) => {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+
+      const dg = document.createElement('span');
+      dg.className = 'cell-digit';
+      dg.textContent = ch;
+
+      const bd = document.createElement('span');
+      bd.className = 'cell-badge ' + (
+        fb[i] === '*' ? 'badge-correct' :
+        fb[i] === '+' ? 'badge-present' : 'badge-absent'
+      );
+      bd.textContent = fb[i];
+
+      cell.appendChild(dg);
+      cell.appendChild(bd);
+      cells.appendChild(cell);
+    });
+
+    row.appendChild(cells);
+    $('history').appendChild(row);
+    $('history').scrollTop = $('history').scrollHeight;
+  }
+
+  function submit() {
+    if (over) return;
+
+    const guess = $('guessInput').value.trim();
+    $('errorLine').textContent = '';
+
+    if (!/^\d{4}$/.test(guess)) {
+      $('errorLine').textContent = 'Enter exactly 4 digits (0 – 9).';
+      $('guessInput').focus();
+      return;
+    }
+
+    attempts++;
+    $('guessInput').value = '';
+
+    const fb = feedback(guess, secret);
+    addRow(guess, fb);
+
+    $('statAttempt').textContent = `${attempts} / ${MAX}`;
+    $('progressFill').style.width = `${(attempts / MAX) * 100}%`;
+
+    const won = fb.every(s => s === '*');
+
+    if (won) {
+      over = true;
+      if (attempts < best) {
+        best = attempts;
+        $('statBest').textContent = best;
+      }
+      const msg = $('resultMsg');
+      msg.className = 'result-msg win';
+      msg.textContent = `Cracked it in ${attempts} attempt${attempts === 1 ? '' : 's'}! 🎉  The number was ${secret}.`;
+      msg.style.display = 'block';
+      $('statStatus').textContent = '🎉 Won!';
+      $('guessInput').disabled = true;
+      $('submitBtn').disabled = true;
+      return;
+    }
+
+    if (attempts >= MAX) {
+      over = true;
+      const msg = $('resultMsg');
+      msg.className = 'result-msg lose';
+      msg.textContent = `Out of attempts! The secret number was ${secret}. Try again!`;
+      msg.style.display = 'block';
+      $('statStatus').textContent = '😢 Lost';
+      $('guessInput').disabled = true;
+      $('submitBtn').disabled = true;
+      return;
+    }
+
+    $('guessInput').focus();
+  }
+
+  // Numeric-only filter
+  $('guessInput').addEventListener('input', function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, 4);
+  });
+
+  $('guessInput').addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+  $('submitBtn').addEventListener('click', submit);
+  $('newGameBtn').addEventListener('click', newGame);
+
+  newGame();
+</script>
+</body>
+</html>
