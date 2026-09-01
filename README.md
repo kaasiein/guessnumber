@@ -58,6 +58,10 @@ This means:
 If all 4 symbols come back as `*`, congratulations — you've cracked the number! 🎉
 <img width="788" height="723" alt="image" src="https://github.com/user-attachments/assets/239d4200-ecfd-4ae6-9775-02a439059588" />
 
+## License
+
+Free to use, just drop a note to me kaasiein@yahoo.co.in
+
 If you use all 4 attempts without guessing correctly, the app will reveal the secret number.
 
 
