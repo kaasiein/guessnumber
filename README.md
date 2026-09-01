@@ -6,7 +6,7 @@ This game was built entirely using a **single prompt to Claude (Anthropic's AI m
 
 ---
 
-A simple browser-based number-guessing game built entirely with an HTML file. No installation, no server, no dependencies — just open it and play.
+A simple browser-based number-guessing game built entirely with an HTML file. No installation, no server, no dependencies — just download the index.html file and open it browser and play.
 
 ## How to Run
 
@@ -56,6 +56,7 @@ This means:
 ## Winning
 
 If all 4 symbols come back as `*`, congratulations — you've cracked the number! 🎉
+<img width="788" height="723" alt="image" src="https://github.com/user-attachments/assets/239d4200-ecfd-4ae6-9775-02a439059588" />
 
 If you use all 4 attempts without guessing correctly, the app will reveal the secret number.
 
